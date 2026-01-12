@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Formation — Vidéos gratuites</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#fff; --fg:#101217; --muted:#6b7280; --card:#f7f8fa; --border:#e5e7eb; --accent:#2563eb; --accent2:#0ea5e9; }
+    @media (prefers-color-scheme: dark){
+      :root { --bg:#0b0d12; --fg:#eaeff5; --muted:#9ba3af; --card:#111620; --border:#1f2937; --accent:#60a5fa; --accent2:#22d3ee; }
+    }
+    *{ box-sizing:border-box }
+    body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--fg) }
+    header { padding:20px 16px; border-bottom:1px solid var(--border); background:linear-gradient(90deg, rgba(37,99,235,.08), rgba(14,165,233,.08)) }
+    .wrap{ max-width:980px; margin:0 auto; padding:0 16px }
+    h1{ margin:0 0 6px }
+    .muted{ color:var(--muted) }
+    nav a{ margin-right:12px; color:var(--accent); text-decoration:none }
+    .hero{ display:grid; gap:12px; grid-template-columns: 1fr; padding:16px 0 }
+    .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+    input, select, button { padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--fg); font-size:15px }
+    input[type="text"]{ flex:1 }
+    button.primary{ background:var(--accent); color:#fff; border:none }
+    main section{ margin-top:16px }
+    .grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:12px }
+    @media (max-width:860px){ .grid{ grid-template-columns: repeat(2,1fr) } }
+    @media (max-width:540px){ .grid{ grid-template-columns: 1fr } }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column }
+    .thumb{ height:160px; background: radial-gradient(circle at 30% 30%, rgba(37,99,235,.25), transparent 60%), radial-gradient(circle at 70% 70%, rgba(14,165,233,.25), transparent 60%) }
+    .card-body{ padding:12px }
+    .title{ font-weight:600; margin:0 0 4px }
+    .meta{ font-size:13px; color:var(--muted); margin-bottom:8px }
+    .tags{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 }
+    .tag{ font-size:12px; color:#fff; background:var(--accent); padding:4px 8px; border-radius:999px }
+    .tag.secondary{ background:var(--accent2) }
+    .card-actions{ display:flex; gap:8px; margin-top:auto; padding:12px; border-top:1px solid var(--border) }
+    .card-actions button{ flex:1 }
+    .card-actions a{ flex:1; text-align:center; text-decoration:none; border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--fg) }
+    .tip{ background: #eef7ff; border-left:4px solid var(--accent); padding:10px; margin-top:12px }
+    .legal{ font-size:12px; margin-top:8px }
+    /* Modal */
+    .modal{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.5); padding:16px }
+    .dialog{ width: min(920px, 100%); background:var(--bg); border:1px solid var(--border); border-radius:12px; overflow:hidden }
+    .dialog header{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--border); background:var(--card) }
+    .dialog header h3{ margin:0; font-size:16px }
+    .dialog .content{ padding:12px }
+    video{ width:100%; max-height:60vh; background:#000; border-radius:8px }
+    .close{ background:#ef4444; color:#fff; border:none }
+    footer{ border-top:1px solid var(--border); padding:16px; margin-top:24px }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Formation — Vidéos gratuites</h1>
+      <p class="muted">Apprends avec des contenus libres et légaux. Tous les exemples sont open-access.</p>
+      <nav>
+        <a href="#">Accueil</a>
+        <a href="#catalogue">Catalogue</a>
+        <a href="#aide">Aide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="row">
+        <input type="text" id="q" placeholder="Rechercher un cours (ex: HTML, Python, Design…)" />
+        <select id="level">
+          <option value="all">Niveau: Tous</option>
+          <option value="debutant">Débutant</option>
+          <option value="intermediaire">Intermédiaire</option>
+          <option value="avance">Avancé</option>
+        </select>
+        <select id="topic">
+          <option value="all">Sujet: Tous</option>
+          <option value="web">Web</option>
+          <option value="data">Données</option>
+          <option value="design">Design</option>
+          <option value="video">Vidéo</option>
+        </select>
+        <button class="primary" id="apply">Filtrer</button>
+        <button id="reset">Réinitialiser</button>
+      </div>
+      <div class="tip"><strong>Conseil:</strong> Tu peux télécharger les vidéos pour un usage personnel depuis les sources libres indiquées.</div>
+      <p class="legal muted">Utilise uniquement des contenus libres ou avec autorisation. Pas de contournement de DRM ni extraction depuis plateformes commerciales.</p>
+    </section>
+
+    <section id="catalogue">
+      <h2>Catalogue de cours</h2>
+      <div class="grid" id="cards"></div>
+      <p class="muted" id="count">—</p>
+    </section>
+
+    <section id="aide">
+      <h2>Aide</h2>
+      <ul>
+        <li><strong>Recherche:</strong> utilise la barre pour filtrer par mots-clés, sujet et niveau.</li>
+        <li><strong>Lire en ligne:</strong> clique sur “Lire” pour ouvrir le lecteur intégré.</li>
+        <li><strong>Télécharger:</strong> “Télécharger” enregistre la vidéo depuis sa source libre.</li>
+        <li><strong>Personnaliser:</strong> édite le tableau de données dans le code pour ajouter tes propres cours.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- Modal lecteur -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <header>
+        <h3 id="modalTitle">Lecture</h3>
+        <button class="close" id="close">Fermer</button>
+      </header>
+      <div class="content">
+        <video id="player" controls preload="metadata">
+          <source id="playerSrc" src="" type="video/mp4" />
+          Votre navigateur ne supporte pas la vidéo HTML5.
+        </video>
+        <p class="muted" id="modalMeta"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="wrap muted">
+    © Formation Libre — Vidéos open-access. Personnalise ce site en remplaçant les liens par tes contenus autorisés.
+  </footer>
+
+  <script>
+    // Données de cours (exemples libres). Remplace/ajoute tes propres contenus autorisés.
+    const COURSES = [
+      {
+        id: "html-basics",
+        title: "HTML & CSS — Les bases",
+        desc: "Découvre les fondamentaux du web: structure HTML, styles CSS et mise en page responsive.",
+        level: "debutant",
+        topic: "web",
+        duration: "45 min",
+        tags: ["HTML", "CSS", "Responsive"],
+        // Exemples: MP4 open access (Archive.org / Wikimedia)
+        videoUrl: "https://archive.org/download/Popeye-1941-FamousStudios/Popeye%20-%20The%20Paneless%20Window%20Washer%20%281944%29.mp4"
+      },
+      {
+        id: "js-intro",
+        title: "JavaScript — Introduction pratique",
+        desc: "Variables, fonctions, DOM et événements pour dynamiser tes pages.",
+        level: "debutant",
+        topic: "web",
+        duration: "50 min",
+        tags: ["JavaScript", "DOM", "Events"],
+        videoUrl: "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4"
+      },
+      {
+        id: "data-viz",
+        title: "Visualisation de données",
+        desc: "Principes, graphiques courants et bonnes pratiques de lisibilité.",
+        level: "intermediaire",
+        topic: "data",
+        duration: "40 min",
+        tags: ["Data", "Charts", "UX"],
+        videoUrl: "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/70/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.720p.vp9.webm"
+      },
+      {
+        id: "design-ui",
+        title: "Design UI essentiel",
+        desc: "Typographie, couleurs, hiérarchie visuelle et composants.",
+        level: "intermediaire",
+        topic: "design",
+        duration: "35 min",
+        tags: ["UI", "Typo", "Couleurs"],
+        videoUrl: "https://archive.org/download/SampleVideo1280x7205mb/SampleVideo_1280x720_5mb.mp4"
+      },
+      {
+        id: "video-edit",
+        title: "Montage vidéo — Initiation",
+        desc: "Découpe, transitions, audio et export pour le web.",
+        level: "debutant",
+        topic: "video",
+        duration: "30 min",
+        tags: ["Montage", "Export", "Audio"],
+        videoUrl: "https://archive.org/download/StockVideo_4k_StockFootage_CityTraffic/StockVideo_4k_StockFootage_CityTraffic_sample.mp4"
+      },
+      {
+        id: "web-advanced",
+        title: "Performance web",
+        desc: "Optimisation des ressources et meilleures pratiques.",
+        level: "avance",
+        topic: "web",
+        duration: "55 min",
+        tags: ["Perf", "Caching", "Audit"],
+        videoUrl: "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1c/Sintel_4k.webm/Sintel_4k.webm.720p.vp9.webm"
+      }
+    ];
+
+    // État des filtres
+    const state = { q:"", level:"all", topic:"all" };
+
+    // Rendu des cartes
+    function renderCards(){
+      const root = document.getElementById("cards");
+      const items = COURSES
+        .filter(c => {
+          const q = state.q.toLowerCase();
+          const matchQ = !q || [c.title, c.desc, ...c.tags].join(" ").toLowerCase().includes(q);
+          const matchLevel = state.level==="all" || c.level===state.level;
+          const matchTopic = state.topic==="all" || c.topic===state.topic;
+          return matchQ && matchLevel && matchTopic;
+        });
+
+      root.innerHTML = "";
+      items.forEach(c => {
+        const el = document.createElement("article");
+        el.className = "card";
+        el.innerHTML = `
+          <div class="thumb"></div>
+          <div class="card-body">
+            <h3 class="title">${c.title}</h3>
+            <p class="meta">${c.duration} • Niveau: ${labelLevel(c.level)} • Sujet: ${labelTopic(c.topic)}</p>
+            <p>${c.desc}</p>
+            <div class="tags">${c.tags.map((t,i)=>`<span class="tag ${i%2? 'secondary':''}">${t}</span>`).join("")}</div>
+          </div>
+          <div class="card-actions">
+            <button class="primary" data-id="${c.id}" data-action="play">Lire</button>
+            <a href="${c.videoUrl}" download>Télécharger</a>
+          </div>
+        `;
+        root.appendChild(el);
+      });
+
+      document.getElementById("count").textContent = `${items.length} cours trouvés`;
+    }
+
+    function labelLevel(l){
+      if (l==="debutant") return "Débutant";
+      if (l==="intermediaire") return "Intermédiaire";
+      if (l==="avance") return "Avancé";
+      return l;
+    }
+    function labelTopic(t){
+      const map = { web:"Web", data:"Données", design:"Design", video:"Vidéo" };
+      return map[t] || t;
+    }
+
+    // Lecture vidéo (modal)
+    const modal = document.getElementById("modal");
+    const player = document.getElementById("player");
+    const srcEl = document.getElementById("playerSrc");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMeta = document.getElementById("modalMeta");
+    document.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-id");
+      const course = COURSES.find(x=>x.id===id);
+      if (!course) return;
+      openModal(course);
+    });
+    function openModal(course){
+      modal.style.display = "flex";
+      modalTitle.textContent = course.title;
+      modalMeta.textContent = `Lecture — ${course.duration} • ${labelLevel(course.level)} • ${labelTopic(course.topic)}`;
+      srcEl.src = course.videoUrl;
+      player.load();
+      player.play().catch(()=>{ /* lecture auto peut être bloquée */ });
+    }
+    document.getElementById("close").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e)=>{ if (e.target===modal) closeModal(); });
+    function closeModal(){ player.pause(); modal.style.display = "none"; }
+
+    // Filtres UI
+    document.getElementById("apply").addEventListener("click", ()=>{
+      state.q = document.getElementById("q").value || "";
+      state.level = document.getElementById("level").value || "all";
+      state.topic = document.getElementById("topic").value || "all";
+      renderCards();
+    });
+    document.getElementById("reset").addEventListener("click", ()=>{
+      state.q = ""; state.level = "all"; state.topic = "all";
+      document.getElementById("q").value = "";
+      document.getElementById("level").value = "all";
+      document.getElementById("topic").value = "all";
+      renderCards();
+    });
+
+    // Initialisation
+    renderCards();
+  </script>
+</body>
+</html>
